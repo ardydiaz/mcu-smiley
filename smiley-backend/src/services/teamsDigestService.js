@@ -57,12 +57,6 @@ function formatWindowTime(date) {
 function buildCardBody(votes, displayDate, from, to) {
   const period = `${formatWindowTime(from)} to ${formatWindowTime(to)}`;
   const heading = { type: 'TextBlock', text: `Smiley Face Daily Feedback Digest | ${displayDate}`, weight: 'Bolder', size: 'Medium', wrap: true };
-  if (!votes.length) {
-    return [
-      heading,
-      { type: 'TextBlock', text: `No dissatisfied feedback recorded from ${period}. Great day!`, wrap: true, color: 'Good' },
-    ];
-  }
   const responseWord = votes.length === 1 ? 'response' : 'responses';
   return [
     heading,
@@ -87,7 +81,7 @@ function buildDigestMessage(votes, displayDate, from, to, downloadUrl) {
           type: 'AdaptiveCard',
           version: '1.4',
           body: buildCardBody(votes, displayDate, from, to),
-          actions: votes.length ? [{ type: 'Action.OpenUrl', title: 'Download Excel Report', url: downloadUrl }] : [],
+          actions: [{ type: 'Action.OpenUrl', title: 'Download Excel Report', url: downloadUrl }],
         },
       },
     ],
@@ -108,6 +102,10 @@ export async function sendDailySadVotesDigest() {
     timeZone: env.TEAMS_DIGEST_TIMEZONE, month: 'long', day: 'numeric', year: 'numeric',
   });
   const votes = await getSadVotes(from, now);
+  if (!votes.length) {
+    logger.info('Teams digest skipped: no dissatisfied feedback in window');
+    return { sent: false, sadVoteCount: 0 };
+  }
   const message = buildDigestMessage(votes, displayDate, from, now, buildDigestDownloadUrl(today, from, now));
   const response = await fetch(env.TEAMS_SMILEY_WEBHOOK_URL, {
     method: 'POST',
