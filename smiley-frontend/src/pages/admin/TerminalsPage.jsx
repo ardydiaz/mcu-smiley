@@ -11,6 +11,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { useDataTable } from '../../hooks/useDataTable.js';
 import { formatDateTime } from '../../utils/helpers.js';
 import { MUTED_TEXT, StatusBadge, TABLE, TABLE_WRAP, TD, TH, TR } from '../../components/admin/tableStyles.jsx';
+import ActionMenu from '../../components/admin/ActionMenu.jsx';
 import { ACTIONS, ERROR_TEXT, FORM, HINT, INPUT, LABEL, REQUIRED_MARK, labelClass, inputClass } from '../../components/admin/formStyles.jsx';
 
 const emptyForm = { locationId: '', terminalCode: '', name: '', status: 'active' };
@@ -237,17 +238,17 @@ export default function TerminalsPage() {
                     )}
                   </td>
                   <td className={TD}>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button variant="secondary" icon={Edit2} iconOnly aria-label="Edit terminal" onClick={() => startEdit(terminal)}>Edit</Button>
-                      {terminal.reserved_by_device_id ? (
-                        <Button variant="secondary" icon={Unplug} iconOnly aria-label="Release kiosk reservation" onClick={() => releaseReservation(terminal)}>Release</Button>
-                      ) : null}
-                      {terminal.status === 'inactive' ? (
-                        <Button variant="primary" icon={CheckCircle} iconOnly aria-label="Activate terminal" onClick={() => setTerminalStatus(terminal, 'active')}>Activate</Button>
-                      ) : (
-                        <Button variant="danger" icon={Trash2} iconOnly aria-label="Deactivate terminal" onClick={() => setTerminalStatus(terminal, 'inactive')}>Deactivate</Button>
-                      )}
-                    </div>
+                    <ActionMenu
+                      items={[
+                        { label: 'Edit', icon: Edit2, onClick: () => startEdit(terminal) },
+                        terminal.reserved_by_device_id
+                          ? { label: 'Release Reservation', icon: Unplug, onClick: () => releaseReservation(terminal) }
+                          : null,
+                        terminal.status === 'inactive'
+                          ? { label: 'Activate', icon: CheckCircle, onClick: () => setTerminalStatus(terminal, 'active') }
+                          : { label: 'Deactivate', icon: Trash2, danger: true, onClick: () => setTerminalStatus(terminal, 'inactive') },
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}

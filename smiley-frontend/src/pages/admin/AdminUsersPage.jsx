@@ -11,6 +11,7 @@ import { authService } from '../../services/authService.js';
 import { KIOSK_PERMISSION, menuPermissions } from '../../utils/menuPermissions.js';
 import { formatDateTime } from '../../utils/helpers.js';
 import { BADGE_BASE, MUTED_TEXT, StatusBadge, TABLE, TABLE_WRAP, TD, TH, TR } from '../../components/admin/tableStyles.jsx';
+import ActionMenu from '../../components/admin/ActionMenu.jsx';
 import { ACTIONS, CARD, CARD_EYEBROW, CHECKBOX_FIELD, CHECKBOX_GRID, ERROR_TEXT, FORM } from '../../components/admin/formStyles.jsx';
 
 const allPermissionDefs = [...menuPermissions, KIOSK_PERMISSION];
@@ -159,34 +160,24 @@ export default function AdminUsersPage() {
                     {user.last_login_at ? formatDateTime(user.last_login_at) : <span className="text-[#63707c]">Never</span>}
                   </td>
                   <td className={TD}>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {user.status === 'pending' ? (
-                        <>
-                          <Button icon={ShieldCheck} iconOnly aria-label="Approve as admin" disabled={savingId === user.id} onClick={() => updateAccess(user, 'admin', 'active')}>
-                            Approve Admin
-                          </Button>
-                          <Button variant="secondary" icon={UserCheck} iconOnly aria-label="Approve as user" disabled={savingId === user.id} onClick={() => openPermissionModal(user)}>
-                            Approve User
-                          </Button>
-                          <Button variant="danger" icon={UserX} iconOnly aria-label="Decline" disabled={savingId === user.id} onClick={() => updateAccess(user, 'user', 'inactive')}>
-                            Decline
-                          </Button>
-                        </>
-                      ) : user.role !== 'admin' ? (
-                        <>
-                          <Button variant="secondary" icon={Settings2} iconOnly aria-label="Edit menu access" disabled={savingId === user.id} onClick={() => openPermissionModal(user)}>
-                            Menu Access
-                          </Button>
-                          <Button variant="secondary" icon={ShieldCheck} iconOnly aria-label="Make admin" disabled={savingId === user.id} onClick={() => updateAccess(user, 'admin', 'active')}>
-                            Make Admin
-                          </Button>
-                        </>
-                      ) : (
-                        <Button variant="secondary" icon={UserCheck} iconOnly aria-label="Make user" disabled={savingId === user.id} onClick={() => openPermissionModal(user)}>
-                          Make User
-                        </Button>
-                      )}
-                    </div>
+                    <ActionMenu
+                      items={
+                        user.status === 'pending'
+                          ? [
+                            { label: 'Approve as Admin', icon: ShieldCheck, disabled: savingId === user.id, onClick: () => updateAccess(user, 'admin', 'active') },
+                            { label: 'Approve as User', icon: UserCheck, disabled: savingId === user.id, onClick: () => openPermissionModal(user) },
+                            { label: 'Decline', icon: UserX, danger: true, disabled: savingId === user.id, onClick: () => updateAccess(user, 'user', 'inactive') },
+                          ]
+                          : user.role !== 'admin'
+                            ? [
+                              { label: 'Menu Access', icon: Settings2, disabled: savingId === user.id, onClick: () => openPermissionModal(user) },
+                              { label: 'Make Admin', icon: ShieldCheck, disabled: savingId === user.id, onClick: () => updateAccess(user, 'admin', 'active') },
+                            ]
+                            : [
+                              { label: 'Make User', icon: UserCheck, disabled: savingId === user.id, onClick: () => openPermissionModal(user) },
+                            ]
+                      }
+                    />
                   </td>
                 </tr>
               ))}

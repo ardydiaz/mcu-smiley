@@ -8,6 +8,7 @@ import { feedbackOptionService } from '../../services/feedbackOptionService.js';
 import { ratingService } from '../../services/ratingService.js';
 import { useApi } from '../../hooks/useApi.js';
 import { BADGE_BASE, MUTED_TEXT, StatusBadge } from '../../components/admin/tableStyles.jsx';
+import ActionMenu from '../../components/admin/ActionMenu.jsx';
 import { ACTIONS, CARD_EYEBROW, CHECKBOX_FIELD, ERROR_TEXT, FORM, INPUT, LABEL, REQUIRED_MARK, inputClass, labelClass } from '../../components/admin/formStyles.jsx';
 
 const emptyForm = { ratingId: '', label: '', requiresText: false, status: 'active' };
@@ -156,14 +157,14 @@ export default function RatingsPage() {
                       ) : null}
                       <StatusBadge status={option.status} />
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button variant="secondary" icon={Edit2} iconOnly aria-label="Edit feedback option" onClick={() => startEdit(option)}>Edit</Button>
-                      {option.status === 'inactive' ? (
-                        <Button variant="primary" icon={CheckCircle} iconOnly aria-label="Activate feedback option" onClick={() => setOptionStatus(option, 'active')}>Activate</Button>
-                      ) : (
-                        <Button variant="danger" icon={Trash2} iconOnly aria-label="Deactivate feedback option" onClick={() => setOptionStatus(option, 'inactive')}>Deactivate</Button>
-                      )}
-                    </div>
+                    <ActionMenu
+                      items={[
+                        { label: 'Edit', icon: Edit2, onClick: () => startEdit(option) },
+                        option.status === 'inactive'
+                          ? { label: 'Activate', icon: CheckCircle, onClick: () => setOptionStatus(option, 'active') }
+                          : { label: 'Deactivate', icon: Trash2, danger: true, onClick: () => setOptionStatus(option, 'inactive') },
+                      ]}
+                    />
                   </div>
                 ))}
                 {!optionsLoading && !(optionsByRating[String(rating.id)] || []).length ? (

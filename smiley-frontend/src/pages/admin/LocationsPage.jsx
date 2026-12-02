@@ -9,6 +9,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { useDataTable } from '../../hooks/useDataTable.js';
 import { locationService } from '../../services/locationService.js';
 import { StatusBadge, TABLE, TABLE_WRAP, TD, TH, TR } from '../../components/admin/tableStyles.jsx';
+import ActionMenu from '../../components/admin/ActionMenu.jsx';
 import { ACTIONS, ERROR_TEXT, FORM, INPUT, LABEL, REQUIRED_MARK, labelClass, inputClass } from '../../components/admin/formStyles.jsx';
 
 const emptyForm = { name: '', description: '', status: 'active' };
@@ -173,14 +174,14 @@ export default function LocationsPage() {
                   <td className={TD}>{location.description}</td>
                   <td className={TD}><StatusBadge status={location.status} /></td>
                   <td className={TD}>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button variant="secondary" icon={Edit2} iconOnly aria-label="Edit location" onClick={() => startEdit(location)}>Edit</Button>
-                      {location.status === 'inactive' ? (
-                        <Button variant="primary" icon={CheckCircle} iconOnly aria-label="Activate location" onClick={() => setLocationStatus(location, 'active')}>Activate</Button>
-                      ) : (
-                        <Button variant="danger" icon={Trash2} iconOnly aria-label="Deactivate location" onClick={() => setLocationStatus(location, 'inactive')}>Deactivate</Button>
-                      )}
-                    </div>
+                    <ActionMenu
+                      items={[
+                        { label: 'Edit', icon: Edit2, onClick: () => startEdit(location) },
+                        location.status === 'inactive'
+                          ? { label: 'Activate', icon: CheckCircle, onClick: () => setLocationStatus(location, 'active') }
+                          : { label: 'Deactivate', icon: Trash2, danger: true, onClick: () => setLocationStatus(location, 'inactive') },
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}

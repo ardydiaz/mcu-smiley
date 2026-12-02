@@ -9,6 +9,7 @@ import { departmentService } from '../../services/departmentService.js';
 import { useApi } from '../../hooks/useApi.js';
 import { useDataTable } from '../../hooks/useDataTable.js';
 import { StatusBadge, TABLE, TABLE_WRAP, TD, TH, TR } from '../../components/admin/tableStyles.jsx';
+import ActionMenu from '../../components/admin/ActionMenu.jsx';
 import { ACTIONS, ERROR_TEXT, FORM, INPUT, LABEL, REQUIRED_MARK, labelClass, inputClass } from '../../components/admin/formStyles.jsx';
 
 const emptyForm = { name: '', description: '', status: 'active' };
@@ -172,14 +173,14 @@ export default function DepartmentsPage() {
                   <td className={TD}>{department.description}</td>
                   <td className={TD}><StatusBadge status={department.status} /></td>
                   <td className={TD}>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button variant="secondary" icon={Edit2} iconOnly aria-label="Edit department" onClick={() => startEdit(department)}>Edit</Button>
-                      {department.status === 'inactive' ? (
-                        <Button variant="primary" icon={CheckCircle} iconOnly aria-label="Activate department" onClick={() => setDepartmentStatus(department, 'active')}>Activate</Button>
-                      ) : (
-                        <Button variant="danger" icon={Trash2} iconOnly aria-label="Deactivate department" onClick={() => setDepartmentStatus(department, 'inactive')}>Deactivate</Button>
-                      )}
-                    </div>
+                    <ActionMenu
+                      items={[
+                        { label: 'Edit', icon: Edit2, onClick: () => startEdit(department) },
+                        department.status === 'inactive'
+                          ? { label: 'Activate', icon: CheckCircle, onClick: () => setDepartmentStatus(department, 'active') }
+                          : { label: 'Deactivate', icon: Trash2, danger: true, onClick: () => setDepartmentStatus(department, 'inactive') },
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}
