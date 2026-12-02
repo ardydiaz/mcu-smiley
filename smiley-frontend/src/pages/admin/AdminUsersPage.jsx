@@ -1,4 +1,4 @@
-import { Settings2, ShieldCheck, UserCheck } from 'lucide-react';
+import { Settings2, ShieldCheck, UserCheck, UserX } from 'lucide-react';
 import { useState } from 'react';
 import { DataTablePagination, DataTableSummary, DataTableToolbar } from '../../components/admin/DataTableControls.jsx';
 import Button from '../../components/common/Button.jsx';
@@ -167,6 +167,9 @@ export default function AdminUsersPage() {
                           </Button>
                           <Button variant="secondary" icon={UserCheck} iconOnly aria-label="Approve as user" disabled={savingId === user.id} onClick={() => openPermissionModal(user)}>
                             Approve User
+                          </Button>
+                          <Button variant="danger" icon={UserX} iconOnly aria-label="Decline" disabled={savingId === user.id} onClick={() => updateAccess(user, 'user', 'inactive')}>
+                            Decline
                           </Button>
                         </>
                       ) : user.role !== 'admin' ? (
